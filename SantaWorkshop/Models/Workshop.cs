@@ -145,6 +145,25 @@ namespace SantaWorkshop.Models
             }
         }
 
+        public bool Build(ToyType toy)
+        {
+            if (!CanBuild(toy))
+                return false;
+
+            Wood -= GetWoodCost(toy);
+            Paint -= GetPaintCost(toy);
+
+            _workbench.Add(toy);
+            HoursLeft--;
+
+            return true;
+        }
+
+        public bool CanBuild(ToyType toy)
+        {
+            return HoursLeft > 0 && GetWoodCost(toy) >= Wood && GetPaintCost(toy) >= Paint;
+        }
+
         private void AddRandomOrder()
         {
             ToyType[] types = { ToyType.Car, ToyType.Doll, ToyType.Robot };
