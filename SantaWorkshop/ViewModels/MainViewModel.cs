@@ -62,6 +62,8 @@ namespace SantaWorkshop.ViewModels
         public RelayCommand BuildCarCommand { get; }
         public RelayCommand BuildDollCommand { get; }
         public RelayCommand BuildRobotCommand { get; }
+        public RelayCommand LoadSleighCommand { get; }
+        public RelayCommand NewGameCommand { get; }
 
         public MainViewModel()
         {
@@ -77,6 +79,10 @@ namespace SantaWorkshop.ViewModels
             BuildCarCommand = new RelayCommand(() => { BuildToy(ToyType.Car); });
             BuildDollCommand = new RelayCommand(() => { BuildToy(ToyType.Doll); });
             BuildRobotCommand = new RelayCommand(() => { BuildToy(ToyType.Robot); });
+
+            LoadSleighCommand = new RelayCommand(LoadSleigh);
+
+            NewGameCommand = new RelayCommand(NewGame); 
 
             StatusText = "Welcome to Santa's workshop!";
             Refresh();
@@ -118,6 +124,34 @@ namespace SantaWorkshop.ViewModels
             {
                 StatusText = "Not enough materials or hours left.";
             }
+            Refresh();
+        }
+
+        private void LoadSleigh()
+        {
+            if (HoursLeft <= 0)
+            {
+                StatusText = "The day is over, no hours left.";
+                return;
+            }
+
+            
+            if (_workshop.LoadSleigh() <= 0)
+            {
+                StatusText = $"None of the orders can be filled from the workbench.";
+            }
+            else
+            {
+                StatusText = $"Deliverd +{Score} points";
+            }
+            Refresh();
+        }
+
+        private void NewGame()
+        {
+            _workshop.Reset();
+
+            StatusText = "New game started.";
             Refresh();
         }
 

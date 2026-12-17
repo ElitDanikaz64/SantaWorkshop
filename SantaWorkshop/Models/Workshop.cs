@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static System.Formats.Asn1.AsnWriter;
 
 namespace SantaWorkshop.Models
 {
@@ -52,13 +53,7 @@ namespace SantaWorkshop.Models
             _random = new Random();
             _workbench = new List<ToyType>();
             _orders = new List<Order>();
-            Wood = 0;
-            Paint = 0;
-            HoursLeft = 20;
-            Score = 0;
-            AddRandomOrder();
-            AddRandomOrder();
-            AddRandomOrder();
+            Reset();
         }
 
         public bool GatherWood()
@@ -162,6 +157,54 @@ namespace SantaWorkshop.Models
         public bool CanBuild(ToyType toy)
         {
             return HoursLeft > 0 && GetWoodCost(toy) >= Wood && GetPaintCost(toy) >= Paint;
+        }
+
+        public int LoadSleigh()
+        {
+            if (HoursLeft <= 0) return 0;
+
+            List<Order> delivered = new List<Order>();
+            int score = 0;
+
+            foreach (Order o in _orders)
+            {
+                if (_workbench.Contains(o.Toy))
+                {
+                    _workbench.Remove(o.Toy);
+
+                    score += o.Reward;
+                    delivered.Add(o);
+                }
+            }
+
+            foreach (Order o in delivered)
+            {
+                if (_orders.Contains(o))
+                {
+                    _orders.Remove(o);
+                    AddRandomOrder();
+                }
+            }
+
+            HoursLeft--;
+            Score += score;
+
+            return score;
+        }
+
+        public void Reset()
+        {
+            Wood = 0;
+            Paint = 0;
+            HoursLeft = 20;
+            Score = 0;
+
+            _workbench.Clear();
+            _orders.Clear();
+
+            AddRandomOrder();
+            AddRandomOrder();
+            AddRandomOrder();
         }
 
         private void AddRandomOrder()
